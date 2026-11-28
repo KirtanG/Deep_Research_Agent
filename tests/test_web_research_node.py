@@ -1,5 +1,7 @@
 import asyncio
 
+from langchain_core.runnables import RunnableConfig
+
 from app.agent.nodes import web_research
 from app.agent.state import WebSearchState
 

@@ -11,6 +11,10 @@ class Settings(BaseSettings):
 
     google_api_key: str
 
+    nvidia_api_key: str
+
+    groq_api_key: str
+
     exa_api_key: str 
 
     crawler_mode: Literal["cdp", "builtin"] = "builtin"

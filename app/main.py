@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 import logging
 
 from fastapi import FastAPI, status

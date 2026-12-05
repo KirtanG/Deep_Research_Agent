@@ -22,6 +22,7 @@ from app.agent.state import (
 )
 from app.agent.utils import get_research_topic, search_exa
 from app.core.config import get_settings
+from app.services.strutured_output import build_chain
 
 
 async def generate_query(state: OverallState, config: RunnableConfig) -> QueryGenerationState:
@@ -48,23 +49,31 @@ async def generate_query(state: OverallState, config: RunnableConfig) -> QueryGe
         api_key = settings.google_api_key
     )
 
-    structured_query_generator = search_query_generator.with_structured_output(SearchQueryList)
-
     current_date = get_current_date()
 
-    query_writer_formatted_prompt = query_writer_instructions.format(
-        current_date=current_date,
-        number_queries=state["initial_search_query_count"],
-        research_topic=get_research_topic(state["messages"])
+    chain = build_chain(
+        search_query_generator,
+        SearchQueryList,
+        query_writer_instructions,
+        add_format_instructions=False,
+        template_vars={
+            "current_date":current_date,
+            "number_queries":state["initial_search_query_count"],
+            "research_topic":get_research_topic(state["messages"])
+        }
     )
 
-    result = await structured_query_generator.ainvoke(query_writer_formatted_prompt)
+    # ainvoke because this node is async; pass config through for tracing
+    result = await chain.ainvoke(
+        {"input": get_research_topic(state["messages"])},
+        config=config,
+    )
 
     generated_queries_state = QueryGenerationState(
-        search_query = result.query
+        search_query=result.query
     )
 
-    return generated_queries_state 
+    return generated_queries_state
 
 def continue_to_web_research(state: QueryGenerationState)-> list[Send]:
     """LangGraph node that sends the search queries to the web research node.
@@ -167,12 +176,6 @@ async def reflection(state: OverallState, config: RunnableConfig) -> ReflectionS
 
     state["research_loop_count"] = state.get("research_loop_count", 0) + 1
 
-    formatted_reflection_prompt = reflection_instructions.format(
-        current_date = current_date,
-        research_topic = get_research_topic(state['messages']),
-        summaries = "\n\n---\n\n".join(state["web_research_result"])
-    )
-
     reflection_llm = init_chat_model(
         model = configurable.reflection_model,
         temperature = 1.0,
@@ -180,9 +183,22 @@ async def reflection(state: OverallState, config: RunnableConfig) -> ReflectionS
         api_key = settings.google_api_key
     )
 
-    structured_reflection_llm = reflection_llm.with_structured_output(Reflection)
+    chain = build_chain(
+        model = reflection_llm,
+        schema=Reflection,
+        system_prompt=reflection_instructions,
+        add_format_instructions=False,
+        template_vars={
+            "current_date":current_date,
+            "research_topic":get_research_topic(state['messages']),
+            "summaries":"\n\n---\n\n".join(state["web_research_result"])
+        }
+    )
 
-    result = await structured_reflection_llm.ainvoke(formatted_reflection_prompt)  # pyright: ignore[reportAssignmentType]
+    result = await chain.ainvoke(
+        input = {"input":get_research_topic(state["messages"])},
+        config = config
+    )
 
     return {
         "is_sufficient": result.is_sufficient,
@@ -195,7 +211,7 @@ async def reflection(state: OverallState, config: RunnableConfig) -> ReflectionS
 def evaluate_research(
     state: ReflectionState,
     config: RunnableConfig,
-) -> OverallState:
+) -> list[Send] | str:
     """LangGraph routing function that determines the next step in the research flow.
 
     Controls the research loop by deciding whether to continue gathering information

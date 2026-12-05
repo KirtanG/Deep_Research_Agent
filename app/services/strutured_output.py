@@ -8,6 +8,7 @@ from langchain_classic.output_parsers import OutputFixingParser
 from langchain_core.exceptions import OutputParserException
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import Runnable
 from pydantic import BaseModel, ValidationError
 
 logger = logging.getLogger(__name__)
@@ -46,18 +47,23 @@ class TolerantParser[T:BaseModel](PydanticOutputParser[T]):
                 )
         raise OutputParserException(first_error or "no valid JSON object found in the reply")
     
-def build_chain[T:BaseModel](model, schema: type[T], max_retries: int = 3):
-    parser = TolerantParser(pydantic_object=schema)  # replaces format_instructions()
-    fixing = OutputFixingParser.from_llm(  # replaces the ainvoke_json retry loop
-        parser=parser,
-        llm=model,
-        max_retries=max_retries,
-    )
-    prompt = ChatPromptTemplate.from_messages([
-        ("system", "{task}\n{format_instructions}"),
-        ("user", "{input}"),
-    ]).partial(format_instructions=parser.get_format_instructions())
-    return prompt | model | fixing
+def build_chain[T:BaseModel](model, schema: type[T], system_prompt: str, add_format_instructions: bool = True, max_retries: int = 3, template_vars: dict | None = None) -> Runnable:
+        parser = TolerantParser(pydantic_object=schema)
+        fixing = OutputFixingParser.from_llm(parser=parser, llm=model, max_retries=max_retries)
 
+        if add_format_instructions and "{format_instructions}" not in system_prompt:
+            system_prompt = f"{system_prompt}\n\n{{format_instructions}}"
 
+        partials: dict = dict(template_vars or {})
+        if "{format_instructions}" in system_prompt:
+            partials["format_instructions"] = parser.get_format_instructions()
 
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", system_prompt),
+            ("user", "{input}"),
+        ])
+        if partials:
+            prompt = prompt.partial(**partials)   # runs for template vars regardless of add_format_instructions
+
+        return prompt | model | fixing
+    

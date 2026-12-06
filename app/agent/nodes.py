@@ -1,7 +1,6 @@
 from datetime import datetime
 
 from langchain.chat_models import init_chat_model
-from langchain.messages import AIMessage
 from langchain_core.runnables import RunnableConfig
 from langgraph.types import Send
 
@@ -64,7 +63,7 @@ async def generate_query(state: OverallState, config: RunnableConfig) -> QueryGe
 
     # ainvoke because this node is async; pass config through for tracing
     result = await chain.ainvoke(
-        {"input": get_research_topic(state["messages"])},
+        input={},
         config=config,
     )
 
@@ -85,7 +84,7 @@ def continue_to_web_research(state: QueryGenerationState)-> list[Send]:
         for idx,search_query in enumerate(state["search_query"])
     ]
 
-async def web_research(state: WebSearchState, config: RunnableConfig) -> OverallState: 
+async def web_research(state: WebSearchState, config: RunnableConfig) -> OverallState | dict: 
     """LangGraph node that performs web research using your configured Search API.
 
     Args:
@@ -194,7 +193,7 @@ async def reflection(state: OverallState, config: RunnableConfig) -> ReflectionS
     )
 
     result = await chain.ainvoke(
-        input = {"input":get_research_topic(state["messages"])},
+        input = {},
         config = config
     )
 
@@ -242,7 +241,7 @@ def evaluate_research(
             for idx, follow_up_query in enumerate(state["follow_up_queries"])
         ]
 
-async def finalise_answer(state: OverallState, config: RunnableConfig) -> OverallState:
+async def finalise_answer(state: OverallState, config: RunnableConfig) -> OverallState | dict:
     """LangGraph node that finalizes the research summary.
 
     Prepares the final output by deduplicating and formatting sources, then
@@ -274,6 +273,6 @@ async def finalise_answer(state: OverallState, config: RunnableConfig) -> Overal
     result = await answer_llm.ainvoke(answer_prompt)
 
     return {
-        "messages": [AIMessage(content=result.content)]
+        "messages": [result]
     }
 

@@ -59,8 +59,7 @@ def build_chain[T:BaseModel](model, schema: type[T], system_prompt: str, add_for
             partials["format_instructions"] = parser.get_format_instructions()
 
         prompt = ChatPromptTemplate.from_messages([
-            ("system", system_prompt),
-            ("user", "{input}"),
+            ("system", system_prompt)
         ])
         if partials:
             prompt = prompt.partial(**partials)   # runs for template vars regardless of add_format_instructions

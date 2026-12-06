@@ -37,10 +37,10 @@ async def main():
     # 2. Prepare configuration
     config: RunnableConfig = {
         "configurable": {
-            "query_generator_model":"google_genai:gemini-2.5-flash",
-            "reflection_model":"google_genai:gemini-2.5-flash",
+            "query_generator_model":"google_genai:gemma-4-26b-a4b-it",
+            "reflection_model":"google_genai:gemini-3.5-flash-lite",
             "answer_model":"google_genai:gemini-3-flash",
-            "number_of_pages":10,
+            "number_of_pages":5,
             "max_research_loops":3,
             "number_of_initial_queries": 3,
         }

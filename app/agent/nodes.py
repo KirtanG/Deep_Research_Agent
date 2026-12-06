@@ -45,8 +45,7 @@ async def generate_query(state: OverallState, config: RunnableConfig) -> QueryGe
     search_query_generator = init_chat_model(
         model = configurable.query_generator_model,
         temperature = 1.0,
-        max_retries = 3,
-        api_key = settings.google_api_key
+        api_key = settings.nvidia_api_key
     )
 
     current_date = get_current_date()
@@ -144,7 +143,7 @@ async def web_research(state: WebSearchState, config: RunnableConfig) -> Overall
     summary_llm = init_chat_model(
         model = configurable.query_generator_model,
         temperature = 1.0,
-        api_key = settings.google_api_key
+        api_key = settings.nvidia_api_key
     )
 
     summary = await summary_llm.ainvoke(input=summary_llm_prompt)
@@ -179,8 +178,7 @@ async def reflection(state: OverallState, config: RunnableConfig) -> ReflectionS
     reflection_llm = init_chat_model(
         model = configurable.reflection_model,
         temperature = 1.0,
-        max_retries = 3,
-        api_key = settings.google_api_key
+        api_key = settings.nvidia_api_key
     )
 
     chain = build_chain(
@@ -270,8 +268,7 @@ async def finalise_answer(state: OverallState, config: RunnableConfig) -> Overal
     answer_llm = init_chat_model(
         model = configurable.reflection_model,
         temperature = 0,
-        max_retries = 3,
-        api_key = settings.google_api_key
+        api_key = settings.nvidia_api_key
     )
 
     result = await answer_llm.ainvoke(answer_prompt)

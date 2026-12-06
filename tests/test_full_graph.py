@@ -16,16 +16,16 @@ async def main():
         "initial_search_query_count": 3,
         "max_research_loops": 3,
         "research_loop_count": 0,
-        "reasoning_model": "gemini-2.5-flash",
+        "reasoning_model": "gemini-3-flash",
     }
 
     # 2. Prepare configuration
     config: RunnableConfig = {
         "configurable": {
-            "query_generator_model":"google_genai:gemini-2.5-flash",
-            "reflection_model":"google_genai:gemini-2.5-flash",
-            "answer_model":"google_genai:gemini-3-flash",
-            "number_of_pages":10,
+            "query_generator_model":"nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "reflection_model":"nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "answer_model":"nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "number_of_pages":5,
             "max_research_loops":3,
             "number_of_initial_queries": 3,
         }

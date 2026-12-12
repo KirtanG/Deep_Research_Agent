@@ -15,6 +15,11 @@ from pydantic import BaseModel, ValidationError
 from app.agent.prompts import query_writer_instructions
 from app.agent.schemas import SearchQueryList
 
+logger = logging.getLogger(__name__)
+
+_THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_decoder = json.JSONDecoder()
+
 
 def json_candidates(text: str) -> Generator[Any, Any, None]: 
     # Custom: survives <think> blocks, prose, and code fences

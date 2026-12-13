@@ -9,7 +9,7 @@ from app.agent.state import OverallState
 
 async def main():
     state: OverallState = {
-        "messages": [HumanMessage(content="When will be gemini 2.5 flash deprecated?")],
+        "messages": [HumanMessage(content="How to use PyTorch with TPU on Google Colab?")],
         "search_query": [],
         "web_research_result": [],
         "sources_gathered": [],
@@ -22,9 +22,9 @@ async def main():
     # 2. Prepare configuration
     config: RunnableConfig = {
         "configurable": {
-            "query_generator_model":"nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "query_generator_model":"nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b",
             "reflection_model":"nvidia:nvidia/nemotron-3-ultra-550b-a55b",
-            "answer_model":"nvidia:nvidia/nemotron-3-ultra-550b-a55b",
+            "answer_model":"nvidia:minimaxai/minimax-m3.1-flash",
             "number_of_pages":5,
             "max_research_loops":3,
             "number_of_initial_queries": 3,

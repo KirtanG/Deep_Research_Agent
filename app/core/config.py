@@ -21,6 +21,16 @@ class Settings(BaseSettings):
     
     crawler_cdp_url: str | None = None
 
+    langsmith_tracing: str | None = None
+
+    langsmith_api_endpoint: str | None = None
+
+    langsmith_api_key: str | None = None
+
+    langsmith_agent_id: str | None = None
+
+    langsmith_agent_environment: str | None = None
+
     model_config: ClassVar[SettingsConfigDict] = SettingsConfigDict(
         env_file=".env",
         extra="ignore"

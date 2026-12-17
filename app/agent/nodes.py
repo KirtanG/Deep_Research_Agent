@@ -21,7 +21,7 @@ from app.agent.state import (
 )
 from app.agent.utils import get_research_topic, search_exa
 from app.core.config import get_settings
-from app.services.strutured_output import build_chain
+from app.core.strutured_output import build_chain
 
 
 async def generate_query(state: OverallState, config: RunnableConfig) -> QueryGenerationState:

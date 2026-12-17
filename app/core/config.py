@@ -1,6 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import ClassVar, Literal
+from typing import ClassVar
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,8 +16,6 @@ class Settings(BaseSettings):
     groq_api_key: str
 
     exa_api_key: str 
-
-    crawler_mode: Literal["cdp", "builtin"] = "builtin"
     
     crawler_cdp_url: str | None = None
 
